@@ -1,0 +1,7 @@
+node_modules
+npm-debug.log
+data/todo.db
+.git
+.gitignore
+README.md
+.env

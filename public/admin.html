@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Todo App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .header h1 {
+            color: #333;
+        }
+        
+        .header h1 span {
+            color: #e74c3c;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .nav-links a, .nav-links button {
+            padding: 10px 20px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+        }
+        
+        .back-link {
+            background: #667eea;
+            color: white;
+        }
+        
+        .logout-btn {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .tab {
+            padding: 12px 24px;
+            background: rgba(255,255,255,0.3);
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            color: white;
+            transition: background 0.3s;
+        }
+        
+        .tab.active {
+            background: white;
+            color: #667eea;
+        }
+        
+        .tab:hover {
+            background: rgba(255,255,255,0.5);
+        }
+        
+        .content-box {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .stat-card h3 {
+            font-size: 36px;
+            margin-bottom: 5px;
+        }
+        
+        .stat-card p {
+            opacity: 0.9;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: opacity 0.2s;
+        }
+        
+        .btn:hover {
+            opacity: 0.8;
+        }
+        
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .btn-small {
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        .user-tag {
+            background: #667eea;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 12px;
+        }
+        
+        .admin-tag {
+            background: #e74c3c;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 12px;
+        }
+        
+        .completed-task {
+            text-decoration: line-through;
+            color: #999;
+        }
+
+        .no-data {
+            text-align: center;
+            color: #999;
+            padding: 40px;
+        }
+
+        .create-form {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        .create-form h3 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            align-items: center;
+        }
+
+        .create-form input[type="text"],
+        .create-form input[type="password"] {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .create-form label {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+        }
+
+        .btn-success {
+            background: #27ae60;
+            color: white;
+        }
+
+        .message {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 5px;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><span>Admin</span> Panel</h1>
+            <div class="nav-links">
+                <a href="/" class="back-link">Back to App</a>
+                <button class="logout-btn" onclick="logout()">Logout</button>
+            </div>
+        </div>
+
+        <div class="stats" id="stats-section">
+            <div class="stat-card">
+                <h3 id="user-count">0</h3>
+                <p>Total Users</p>
+            </div>
+            <div class="stat-card">
+                <h3 id="task-count">0</h3>
+                <p>Total Tasks</p>
+            </div>
+            <div class="stat-card">
+                <h3 id="note-count">0</h3>
+                <p>Total Notes</p>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('users')">Users</button>
+            <button class="tab" onclick="switchTab('tasks')">All Tasks</button>
+            <button class="tab" onclick="switchTab('notes')">All Notes</button>
+        </div>
+
+        <div class="content-box">
+            <!-- Users Section -->
+            <div id="users-section">
+                <h2>All Users</h2>
+                
+                <div class="create-form">
+                    <h3>Create New User</h3>
+                    <div class="form-row">
+                        <input type="text" id="new-username" placeholder="Username" required>
+                        <input type="password" id="new-password" placeholder="Password" required>
+                        <label>
+                            <input type="checkbox" id="new-is-admin">
+                            Admin
+                        </label>
+                        <button class="btn btn-success" onclick="createUser()">Create User</button>
+                    </div>
+                    <div id="create-message"></div>
+                </div>
+                
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Username</th>
+                            <th>Role</th>
+                            <th>Created At</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="users-table"></tbody>
+                </table>
+            </div>
+
+            <!-- Tasks Section -->
+            <div id="tasks-section" class="hidden">
+                <h2>All Tasks</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>User</th>
+                            <th>Title</th>
+                            <th>Status</th>
+                            <th>Created At</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tasks-table"></tbody>
+                </table>
+            </div>
+
+            <!-- Notes Section -->
+            <div id="notes-section" class="hidden">
+                <h2>All Notes</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>User</th>
+                            <th>Title</th>
+                            <th>Content</th>
+                            <th>Created At</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="notes-table"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Check if user is admin on load
+        window.onload = async () => {
+            const response = await fetch('/api/user');
+            const user = await response.json();
+            
+            if (!user.id || !user.isAdmin) {
+                alert('Access denied. Admin only.');
+                window.location.href = '/';
+                return;
+            }
+            
+            loadAllData();
+        };
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            document.getElementById('users-section').classList.add('hidden');
+            document.getElementById('tasks-section').classList.add('hidden');
+            document.getElementById('notes-section').classList.add('hidden');
+            
+            document.getElementById(tab + '-section').classList.remove('hidden');
+        }
+
+        async function loadAllData() {
+            await Promise.all([
+                loadUsers(),
+                loadAllTasks(),
+                loadAllNotes()
+            ]);
+            updateStats();
+        }
+
+        function updateStats() {
+            const userRows = document.querySelectorAll('#users-table tr');
+            const taskRows = document.querySelectorAll('#tasks-table tr');
+            const noteRows = document.querySelectorAll('#notes-table tr');
+            
+            document.getElementById('user-count').textContent = userRows.length;
+            document.getElementById('task-count').textContent = taskRows.length;
+            document.getElementById('note-count').textContent = noteRows.length;
+        }
+
+        async function loadUsers() {
+            try {
+                const response = await fetch('/api/admin/users');
+                const users = await response.json();
+                displayUsers(users);
+            } catch (err) {
+                console.error('Failed to load users:', err);
+            }
+        }
+
+        function displayUsers(users) {
+            const tbody = document.getElementById('users-table');
+            tbody.innerHTML = '';
+            
+            if (users.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="no-data">No users found</td></tr>';
+                return;
+            }
+            
+            users.forEach(user => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${user.id}</td>
+                    <td>${escapeHtml(user.username)}</td>
+                    <td>${user.is_admin ? '<span class="admin-tag">Admin</span>' : '<span class="user-tag">User</span>'}</td>
+                    <td>${new Date(user.created_at).toLocaleString()}</td>
+                    <td>
+                        ${!user.is_admin ? `<button class="btn btn-danger btn-small" onclick="deleteUser(${user.id})">Delete</button>` : '-'}
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        async function loadAllTasks() {
+            try {
+                const response = await fetch('/api/admin/tasks');
+                const tasks = await response.json();
+                displayTasks(tasks);
+            } catch (err) {
+                console.error('Failed to load tasks:', err);
+            }
+        }
+
+        function displayTasks(tasks) {
+            const tbody = document.getElementById('tasks-table');
+            tbody.innerHTML = '';
+            
+            if (tasks.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="no-data">No tasks found</td></tr>';
+                return;
+            }
+            
+            tasks.forEach(task => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${task.id}</td>
+                    <td><span class="user-tag">${escapeHtml(task.user_name)}</span></td>
+                    <td class="${task.completed ? 'completed-task' : ''}">${escapeHtml(task.title)}</td>
+                    <td>${task.completed ? '✅ Completed' : '⏳ Pending'}</td>
+                    <td>${new Date(task.created_at).toLocaleString()}</td>
+                    <td>
+                        <button class="btn btn-danger btn-small" onclick="deleteTask(${task.id})">Delete</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        async function loadAllNotes() {
+            try {
+                const response = await fetch('/api/admin/notes');
+                const notes = await response.json();
+                displayNotes(notes);
+            } catch (err) {
+                console.error('Failed to load notes:', err);
+            }
+        }
+
+        function displayNotes(notes) {
+            const tbody = document.getElementById('notes-table');
+            tbody.innerHTML = '';
+            
+            if (notes.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="no-data">No notes found</td></tr>';
+                return;
+            }
+            
+            notes.forEach(note => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${note.id}</td>
+                    <td><span class="user-tag">${escapeHtml(note.user_name)}</span></td>
+                    <td>${escapeHtml(note.title)}</td>
+                    <td>${escapeHtml(note.content || '').substring(0, 50)}${note.content && note.content.length > 50 ? '...' : ''}</td>
+                    <td>${new Date(note.created_at).toLocaleString()}</td>
+                    <td>
+                        <button class="btn btn-danger btn-small" onclick="deleteNote(${note.id})">Delete</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        async function createUser() {
+            const username = document.getElementById('new-username').value.trim();
+            const password = document.getElementById('new-password').value;
+            const isAdmin = document.getElementById('new-is-admin').checked;
+            const messageEl = document.getElementById('create-message');
+            
+            if (!username || !password) {
+                messageEl.innerHTML = '<div class="message error">Please fill in all fields</div>';
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/admin/users', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password, is_admin: isAdmin })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    messageEl.innerHTML = '<div class="message success">User created successfully!</div>';
+                    document.getElementById('new-username').value = '';
+                    document.getElementById('new-password').value = '';
+                    document.getElementById('new-is-admin').checked = false;
+                    loadAllData();
+                    setTimeout(() => messageEl.innerHTML = '', 3000);
+                } else {
+                    messageEl.innerHTML = `<div class="message error">${data.error || 'Failed to create user'}</div>`;
+                }
+            } catch (err) {
+                console.error('Failed to create user:', err);
+                messageEl.innerHTML = '<div class="message error">Failed to create user</div>';
+            }
+        }
+
+        async function deleteUser(id) {
+            if (!confirm('Are you sure you want to delete this user? All their tasks and notes will also be deleted.')) return;
+            
+            try {
+                const response = await fetch(`/api/admin/users/${id}`, { method: 'DELETE' });
+                if (response.ok) {
+                    loadAllData();
+                } else {
+                    const data = await response.json();
+                    alert(data.error || 'Failed to delete user');
+                }
+            } catch (err) {
+                console.error('Failed to delete user:', err);
+            }
+        }
+
+        async function deleteTask(id) {
+            if (!confirm('Are you sure you want to delete this task?')) return;
+            
+            try {
+                await fetch(`/api/tasks/${id}`, { method: 'DELETE' });
+                loadAllData();
+            } catch (err) {
+                console.error('Failed to delete task:', err);
+            }
+        }
+
+        async function deleteNote(id) {
+            if (!confirm('Are you sure you want to delete this note?')) return;
+            
+            try {
+                await fetch(`/api/notes/${id}`, { method: 'DELETE' });
+                loadAllData();
+            } catch (err) {
+                console.error('Failed to delete note:', err);
+            }
+        }
+
+        async function logout() {
+            await fetch('/api/logout', { method: 'POST' });
+            window.location.href = '/';
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
